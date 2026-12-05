@@ -47,10 +47,12 @@ export async function openSession(c: Context) {
     .setIssuedAt()
     .setExpirationTime(`${SESSION_SECONDS}s`)
     .sign(env.jwtSecret());
+  const forwardedProto = c.req.header("x-forwarded-proto")?.split(",")[0]?.trim();
+  const secure = forwardedProto === "https" || c.req.url.startsWith("https:");
   setCookie(c, COOKIE, token, {
     httpOnly: true,
-    secure: c.req.url.startsWith("https:"),
-    sameSite: "Strict",
+    secure,
+    sameSite: "Lax",
     path: "/api",
     maxAge: SESSION_SECONDS,
   });

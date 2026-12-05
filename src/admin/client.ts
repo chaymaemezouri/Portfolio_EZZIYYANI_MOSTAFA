@@ -18,7 +18,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("application/json")) {
-    throw new ApiError("API indisponible", response.status || 503);
+    if (response.status === 413) {
+      throw new ApiError("Fichier trop lourd (25 Mo max)", 413);
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new ApiError("Session expirée — reconnectez-vous", response.status);
+    }
+    throw new ApiError(
+      response.status >= 500
+        ? `API indisponible (erreur ${response.status})`
+        : `API indisponible${response.status ? ` (${response.status})` : ""}`,
+      response.status || 503,
+    );
   }
   const body = (await response.json().catch(() => ({}))) as { error?: string; details?: string[]; email?: string };
   if (!response.ok) throw new ApiError(body.error ?? `Erreur ${response.status}`, response.status, body.details);

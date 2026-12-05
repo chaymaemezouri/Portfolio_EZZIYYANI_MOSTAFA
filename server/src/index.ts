@@ -41,8 +41,7 @@ const allowedExtensions: Record<string, string> = {
 function resolveUploadExt(file: File) {
   const fromMime = allowedTypes[file.type];
   if (fromMime) return fromMime;
-  // Some browsers send empty or octet-stream for Office files — fall back to filename.
-  if (file.type && file.type !== "application/octet-stream") return undefined;
+  // Browsers often send empty, octet-stream, or uncommon Office MIME types — use the filename.
   const match = /\.([a-z0-9]+)$/i.exec(file.name);
   return match ? allowedExtensions[match[1].toLowerCase()] : undefined;
 }
@@ -126,24 +125,38 @@ admin.post("/audit/:id/restore", (c) => {
 });
 
 admin.post("/upload", bodyLimit({ maxSize: MAX_UPLOAD, onError: (c) => c.json({ error: "Fichier trop lourd (25 Mo max)" }, 413) }), async (c) => {
-  const body = await c.req.parseBody();
-  const file = body.file;
-  if (!(file instanceof File)) return c.json({ error: "Aucun fichier" }, 400);
-  const ext = resolveUploadExt(file);
-  if (!ext) return c.json({ error: "Type de fichier non autorisé" }, 415);
-  const month = new Date().toISOString().slice(0, 7);
-  const base = file.name
-    .replace(/\.[^.]+$/, "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60)
-    .toLowerCase();
-  const name = `${Date.now()}-${base || "fichier"}.${ext}`;
-  mkdirSync(join(env.uploadDir, month), { recursive: true });
-  await writeFile(join(env.uploadDir, month, name), Buffer.from(await file.arrayBuffer()));
-  return c.json({ url: `/uploads/${month}/${name}` });
+  try {
+    const body = await c.req.parseBody({ all: true });
+    const file = body.file;
+    if (!(file instanceof File)) return c.json({ error: "Aucun fichier" }, 400);
+    const ext = resolveUploadExt(file);
+    if (!ext) {
+      return c.json(
+        {
+          error: "Type de fichier non autorisé",
+          details: [`MIME: ${file.type || "(vide)"}`, `Nom: ${file.name || "(sans nom)"}`],
+        },
+        415,
+      );
+    }
+    const month = new Date().toISOString().slice(0, 7);
+    const base = file.name
+      .replace(/\.[^.]+$/, "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60)
+      .toLowerCase();
+    const name = `${Date.now()}-${base || "fichier"}.${ext}`;
+    const dir = join(env.uploadDir, month);
+    mkdirSync(dir, { recursive: true });
+    await writeFile(join(dir, name), Buffer.from(await file.arrayBuffer()));
+    return c.json({ url: `/uploads/${month}/${name}` });
+  } catch (error) {
+    console.error("upload failed", error);
+    return c.json({ error: "Échec du téléversement sur le serveur" }, 500);
+  }
 });
 
 admin.get("/:collection", (c) => {
