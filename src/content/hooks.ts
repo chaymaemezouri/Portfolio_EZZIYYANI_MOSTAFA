@@ -52,7 +52,24 @@ export const usePublications = () => useCollection<ListedPublication>("publicati
 export const useBooks = () => useCollection<BookEdition>("books", bookEditions);
 export const useProjects = () => useCollection<ResearchProject>("projects", projects);
 export const usePatents = () => useCollection<Patent>("patents", patents);
-export const useInnovation = () => useCollection<Innovation>("innovation", innovations);
+export function useInnovation() {
+  const fromCms = useCollection<Innovation>("innovation", innovations);
+  const seedById = new Map(innovations.map((item) => [item.id, item]));
+  const merged = fromCms.map((item) => {
+    const seed = seedById.get(item.id);
+    return {
+      ...seed,
+      ...item,
+      href: item.href || seed?.href,
+      image: item.image || seed?.image,
+      video: item.video || seed?.video,
+    };
+  });
+  const seen = new Set(merged.map((item) => item.id));
+  const missing = innovations.filter((item) => !seen.has(item.id));
+  const items = [...merged, ...missing];
+  return items.length ? items : innovations;
+}
 export const useGallery = () => useCollection<GalleryAlbum>("gallery", []);
 export const useVideos = () => useCollection<MediaItem>("videos", mediaItems);
 export function useArticles() {

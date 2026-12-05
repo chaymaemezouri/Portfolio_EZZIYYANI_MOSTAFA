@@ -85,4 +85,37 @@ export const innovations: Innovation[] = [
       "منتج لتحليل البيانات نابع من أنشطة البحث.",
     ),
   },
+  {
+    id: "liveq",
+    title: l10n("LiveQ", "LiveQ", "LiveQ"),
+    theme: "innovation",
+    summary: l10n(
+      "Interactive live questions platform.",
+      "Plateforme de questions en direct interactives.",
+      "منصة أسئلة مباشرة تفاعلية.",
+    ),
+    href: "https://liveq.academyskills.net/",
+  },
+  {
+    id: "rawi",
+    title: l10n("RAWI", "RAWI", "RAWI"),
+    theme: "innovation",
+    summary: l10n(
+      "Academic content and storytelling platform.",
+      "Plateforme de contenus et de narration académiques.",
+      "منصة محتوى وسرد أكاديمي.",
+    ),
+    href: "https://rawi.academyskills.net/",
+  },
+  {
+    id: "thesis-flow",
+    title: l10n("Thesis Flow", "Thesis Flow", "Thesis Flow"),
+    theme: "innovation",
+    summary: l10n(
+      "Thesis supervision and workflow platform.",
+      "Plateforme de suivi et de workflow des thèses.",
+      "منصة متابعة وسير عمل الأطروحات.",
+    ),
+    href: "https://thesis.academyskills.net/",
+  },
 ];
