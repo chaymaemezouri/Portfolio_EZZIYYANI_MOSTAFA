@@ -19,7 +19,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("application/json")) {
     if (response.status === 413) {
-      throw new ApiError("Fichier trop lourd (25 Mo max)", 413);
+      throw new ApiError("Fichier trop lourd (100 Mo max)", 413);
     }
     if (response.status === 401 || response.status === 403) {
       throw new ApiError("Session expirée — reconnectez-vous", response.status);

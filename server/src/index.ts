@@ -13,7 +13,7 @@ import { answerWithModel, avatarConfigured } from "./avatar";
 import { env } from "./env";
 import { publishPublicContent } from "./publish";
 
-const MAX_UPLOAD = 25 * 1024 * 1024;
+const MAX_UPLOAD = 100 * 1024 * 1024;
 const allowedTypes: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -124,7 +124,7 @@ admin.post("/audit/:id/restore", (c) => {
   return ok ? c.json({ ok }) : c.json({ error: "Rien à restaurer" }, 400);
 });
 
-admin.post("/upload", bodyLimit({ maxSize: MAX_UPLOAD, onError: (c) => c.json({ error: "Fichier trop lourd (25 Mo max)" }, 413) }), async (c) => {
+admin.post("/upload", bodyLimit({ maxSize: MAX_UPLOAD, onError: (c) => c.json({ error: "Fichier trop lourd (100 Mo max)" }, 413) }), async (c) => {
   try {
     const body = await c.req.parseBody({ all: true });
     const file = body.file;
